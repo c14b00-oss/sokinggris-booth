@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>SOK INGGRIS PHOTO BOOTH</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eaf6ff;--card:#fff;--tx:#12296b;--ac:#38a9f5;--ac2:#1e3a8a;--soft:#cfe9ff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1636;--card:#14265a;--tx:#e8f3ff;--ac:#4cb5ff;--ac2:#9cc6ff;--soft:#233a7a;color-scheme:dark}}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:Fredoka,'Trebuchet MS',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;overflow-x:hidden}
+.pg{display:none;max-width:760px;margin:0 auto;padding:18px 16px 40px;animation:in .4s ease}
+.pg.on{display:block}@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border-radius:28px;box-shadow:0 10px 30px rgba(30,58,138,.15);padding:18px}
+h1{font-size:clamp(34px,9vw,60px);line-height:1;margin:8px 0;color:var(--ac2);letter-spacing:1px;text-shadow:3px 3px 0 var(--soft)}
+.btn{font:700 17px Fredoka,sans-serif;border:0;border-radius:999px;padding:12px 22px;cursor:pointer;background:var(--ac);color:#fff;box-shadow:0 5px 0 #1d7fc4;transition:transform .15s;margin:4px}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #1d7fc4}.btn.alt{background:var(--card);color:var(--ac2);box-shadow:0 5px 0 var(--soft);border:2px solid var(--soft)}
+.btn.big{font-size:22px;padding:16px 34px;animation:bob 2s infinite}@keyframes bob{50%{transform:translateY(-6px)}}
+.btn:disabled{opacity:.5}.c{text-align:center}
+.deco{font-size:34px;display:inline-block;animation:bob 3s infinite}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}
+.chip{border:2px solid var(--soft);background:var(--card);color:var(--tx);border-radius:999px;padding:6px 12px;font:600 13px Fredoka,sans-serif;cursor:pointer}
+.chip.on{background:var(--ac2);color:#fff;border-color:var(--ac2)}
+.vf{position:relative;aspect-ratio:2/1;border-radius:22px;overflow:hidden;background:#0a1a44;border:5px solid var(--ac)}
+.vf video,.vf canvas{width:100%;height:100%;object-fit:cover;display:block}
+#vid.mir{transform:scaleX(-1)}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:clamp(60px,20vw,140px);font-weight:700;text-shadow:0 4px 20px #000a;pointer-events:none}
+.dots{display:flex;justify-content:center;gap:8px;margin:6px}.dot{width:14px;height:14px;border-radius:50%;background:var(--soft)}.dot.on{background:var(--ac)}.dot.ok{background:var(--ac2)}
+.err{background:#ffe4e4;color:#8a1c1c;border-radius:16px;padding:12px;margin:10px 0;display:none}
+.th{display:flex;gap:8px;justify-content:center;margin-top:10px}.th canvas{width:30%;border-radius:12px;border:3px solid var(--soft);aspect-ratio:2/1;background:var(--soft)}
+#strip{width:100%;max-width:340px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:block;margin:10px auto}
+#load{position:fixed;inset:0;background:#0a1a44cc;color:#fff;display:none;align-items:center;justify-content:center;flex-direction:column;font-size:22px;z-index:9}
+#perm{position:fixed;inset:0;background:#0a1a44cc;display:none;align-items:center;justify-content:center;z-index:10;padding:20px}#perm .card{max-width:380px;text-align:center}#perm .big{font-size:60px}
+.sp{width:50px;height:50px;border:6px solid #fff5;border-top-color:#fff;border-radius:50%;animation:rot 1s linear infinite;margin-bottom:12px}@keyframes rot{to{transform:rotate(360deg)}}
+</style></head><body>
+
+<section class="pg on" id="land"><div class="card c">
+<div><span class="deco">☁️</span> <span class="deco">📚</span> <span class="deco">⭐</span> <span class="deco">🎧</span> <span class="deco">💬</span></div>
+<h1>SOK INGGRIS<br>PHOTO BOOTH</h1>
+<div style="font-size:26px;font-weight:700;color:var(--ac)">Speak Up, Be Confident!</div>
+<div style="font-size:19px;margin:6px">Good English, Good Vibes!</div>
+<p>Capture your best moments and show your English spirit!</p>
+<canvas id="hero" width="300" height="150" style="max-width:100%"></canvas><br>
+<button class="btn big" id="go">LET'S TAKE A PHOTO!</button>
+<p style="font-size:14px">① Pick a frame &nbsp;② Take 3 photos &nbsp;③ Download your strip</p>
+</div></section>
+
+<section class="pg" id="booth"><div class="card">
+<div class="c" style="font-weight:700;font-size:22px" id="prog">Photo 1 of 3</div>
+<div class="dots" id="dots"></div>
+<div class="chips" id="chips1"></div>
+<div class="c" id="hint" style="margin-bottom:8px">Smile and get ready! Press the camera button.</div>
+<div class="vf" id="vf"><video id="vid" playsinline muted autoplay></video><canvas id="shot" style="display:none"></canvas><div class="ov" id="ov"></div></div>
+<div class="err" id="err"></div>
+<div class="c" style="margin-top:10px">
+<button class="btn" id="snap">📸 Take Photo</button>
+<button class="btn alt" id="flip">🔄 Switch Camera</button>
+<button class="btn alt" id="retake" style="display:none">↺ Retake</button>
+<button class="btn" id="next" style="display:none">Next ➜</button>
+<button class="btn alt" id="over">Start Over</button></div>
+<div class="th" id="th"></div>
+</div></section>
+
+<section class="pg" id="res"><div class="card c">
+<h2 style="margin:0;color:var(--ac2)">Your Photo Strip! 🎉</h2>
+<canvas id="strip"></canvas>
+<div>Change frame:</div><div class="chips" id="chips2"></div>
+<div>Retake a photo:</div>
+<div><button class="btn alt" data-r="0">Photo 1</button><button class="btn alt" data-r="1">Photo 2</button><button class="btn alt" data-r="2">Photo 3</button></div>
+<button class="btn big" id="dl" style="animation:none">⬇ Download Photo</button><br>
+<button class="btn alt" id="over2">Start Over</button>
+</div></section>
+<div id="load"><div class="sp"></div><div id="lt">Processing…</div></div>
+<div id="perm"><div class="card"><div class="big">📷</div><h2 style="margin:6px 0;color:var(--ac2)">Izinkan Akses Kamera</h2><p>Photo booth butuh kamera kamu untuk mengambil 3 foto. Foto hanya diproses di perangkatmu dan tidak diunggah ke mana pun.</p><p style="font-size:14px">Setelah menekan tombol di bawah, pilih <b>Izinkan / Allow</b> pada pop-up browser.</p><button class="btn big" id="allow" style="animation:none">Izinkan Kamera</button><br><button class="btn alt" id="pno">Batal</button></div></div>
+
+<script>
+const W=600,H=900,SX=80,SW=440,SH=220,SY=[150,390,630];
+const F=[
+{n:'Classic Sok Inggris',bg:['#e6f5ff','#8fcdfc'],bd:'#1e3a8a',p:0,e:['⭐','📚','💬','🎧','⭐','☁️']},
+{n:'Cute English Stickers',bg:['#cfeaff','#a7d8ff'],bd:'#2f7fe0',p:1,e:['💬','⭐','🎧','📚','✏️','🌟']},
+{n:'Blue Scrapbook',bg:['#bfe0f8','#bfe0f8'],bd:'#16367e',p:2,e:['📎','📚','🎀','💙','📝','⭐']},
+{n:'English Classroom',bg:['#f6fbff','#e3f2ff'],bd:'#1b4aa8',p:3,e:['🍎','📚','✏️','🎒','🔤','⭐']},
+{n:'English Polaroid',bg:['#ffffff','#e8f4ff'],bd:'#5cb6f2',p:4,e:['📷','💬','⭐','🎧','☁️','💙']}];
+const P=[[40,265],[560,265],[40,515],[560,515],[40,765],[560,765]];
+const $=id=>document.getElementById(id);
+const S={pg:'land',fi:0,ph:[null,null,null],i:0,face:'user',stream:null,one:false,busy:false};
+function rr(x,a,b,w,h,r){x.beginPath();x.roundRect(a,b,w,h,r)}
+function flag(x,a,b,w){const h=w*.6;x.save();x.translate(a,b);x.rotate(-.12);x.fillStyle='#1e3a8a';x.fillRect(0,0,w,h);
+x.strokeStyle='#fff';x.lineWidth=h*.22;x.beginPath();x.moveTo(0,0);x.lineTo(w,h);x.moveTo(w,0);x.lineTo(0,h);x.stroke();
+x.strokeStyle='#d6283c';x.lineWidth=h*.08;x.stroke();x.fillStyle='#fff';x.fillRect(w*.4,0,w*.2,h);x.fillRect(0,h*.36,w,h*.28);
+x.fillStyle='#d6283c';x.fillRect(w*.44,0,w*.12,h);x.fillRect(0,h*.42,w,h*.16);x.restore()}
+function ben(x,a,b){x.fillStyle='#c9a85c';x.fillRect(a+8,b+30,24,70);x.fillRect(a+4,b+16,32,18);
+x.beginPath();x.moveTo(a+4,b+16);x.lineTo(a+20,b-12);x.lineTo(a+36,b+16);x.fill();
+x.fillStyle='#fff';x.beginPath();x.arc(a+20,b+44,10,0,7);x.fill();x.strokeStyle='#1e3a8a';x.lineWidth=2;x.stroke();
+x.beginPath();x.moveTo(a+20,b+44);x.lineTo(a+20,b+37);x.moveTo(a+20,b+44);x.lineTo(a+26,b+46);x.stroke()}
+function cloud(x,a,b,s){x.fillStyle='rgba(255,255,255,.85)';[[0,0,18],[18,-8,22],[40,0,18],[20,6,20]].forEach(c=>{x.beginPath();x.arc(a+c[0]*s,b+c[1]*s,c[2]*s,0,7);x.fill()})}
+function draw(c,ph,f){
+ const x=c.getContext('2d');c.width=W*2;c.height=H*2;x.setTransform(2,0,0,2,0,0);
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,f.bg[0]);g.addColorStop(1,f.bg[1]);x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.textAlign='center';
+ if(f.p==0){cloud(x,70,215,.8);cloud(x,520,360,.8);cloud(x,60,600,.8);cloud(x,530,850,.7)}
+ if(f.p==1){x.font='20px sans-serif';for(let i=0;i<40;i++){x.fillStyle=i%2?'#ffffffaa':'#2f7fe055';x.fillText(i%3?'★':'●',(i*137)%600,(i*211)%900)}}
+ if(f.p==2){x.fillStyle='#ffffff77';for(let i=0;i<600;i+=24)for(let j=0;j<900;j+=24){x.beginPath();x.arc(i,j,1.6,0,7);x.fill()}}
+ if(f.p==3){x.strokeStyle='#9fcdf3';x.lineWidth=1;for(let j=20;j<900;j+=26){x.beginPath();x.moveTo(0,j);x.lineTo(600,j);x.stroke()}x.strokeStyle='#f08a96';x.beginPath();x.moveTo(70,0);x.lineTo(70,900);x.stroke()}
+ x.lineWidth=14;x.strokeStyle=f.bd;rr(x,7,7,W-14,H-14,34);x.stroke();
+ x.lineWidth=3;x.strokeStyle='#fff';rr(x,17,17,W-34,H-34,26);x.stroke();
+ flag(x,28,40,60);ben(x,538,28);
+ x.font='700 54px Fredoka,sans-serif';x.lineWidth=8;x.strokeStyle='#fff';x.strokeText('SOK INGGRIS',300,78);x.fillStyle=f.bd;x.fillText('SOK INGGRIS',300,78);
+ x.font='600 24px Fredoka,sans-serif';x.fillStyle=f.bd;x.fillText('Speak Up, Be Confident!',300,116);
+ SY.forEach((y,k)=>{
+  x.save();x.shadowColor='rgba(18,41,107,.35)';x.shadowBlur=12;x.shadowOffsetY=4;
+  const pad=f.p==4?14:6;x.fillStyle=f.p==4?'#fff':f.bd;rr(x,SX-pad,y-pad,SW+pad*2,SH+pad*2,18);x.fill();x.restore();
+  x.save();rr(x,SX,y,SW,SH,12);x.clip();x.fillStyle='#cfe9ff';x.fillRect(SX,y,SW,SH);
+  const p=ph[k];if(p)x.drawImage(p,SX,y,SW,SH);else{x.fillStyle='#5aa9e6';x.font='700 30px Fredoka,sans-serif';x.fillText('Photo '+(k+1),SX+SW/2,y+SH/2+10)}x.restore();
+  if(f.p==2){x.save();x.fillStyle='rgba(255,255,255,.75)';[[SX-14,y-4,-.6],[SX+SW-20,y-4,.6]].forEach(t=>{x.save();x.translate(t[0],t[1]);x.rotate(t[2]);x.fillRect(0,0,44,16);x.restore()});x.restore()}
+ });
+ x.font='600 15px Fredoka,sans-serif';x.fillStyle=f.bd;x.fillText('Hello! • Smile • Yes! • Great!',300,383);x.fillText('Happy • Friends • Speak • Fun!',300,623);
+ x.font='36px sans-serif';f.e.forEach((e,k)=>x.fillText(e,P[k][0],P[k][1]));
+ x.font='700 28px Fredoka,sans-serif';x.lineWidth=6;x.strokeStyle='#fff';x.strokeText('Good English, Good Vibes!',300,884);x.fillStyle=f.bd;x.fillText('Good English, Good Vibes!',300,884);
+}
+function hero(){const c=$('hero'),x=c.getContext('2d');x.clearRect(0,0,300,150);cloud(x,60,50,.9);cloud(x,240,40,.7);flag(x,100,70,60);ben(x,200,40);x.font='44px sans-serif';x.textAlign='center';x.fillText('📚',40,120);x.fillText('🎧',150,50);x.fillText('💬',240,140);x.fillText('⭐',20,40)}
+function show(p){S.pg=p;['land','booth','res'].forEach(i=>$(i).classList.toggle('on',i==p));scrollTo(0,0);if(p!='booth')stop()}
+function chips(id){const el=$(id);el.innerHTML='';F.forEach((f,k)=>{const b=document.createElement('button');b.className='chip'+(k==S.fi?' on':'');b.textContent=f.n;b.onclick=()=>{S.fi=k;chips('chips1');chips('chips2');if(S.pg=='res')renderStrip()};el.appendChild(b)})}
+function stop(){if(S.stream){S.stream.getTracks().forEach(t=>t.stop());S.stream=null}}
+function err(m){const e=$('err');e.style.display=m?'block':'none';e.textContent=m||''}
+async function cam(){err('');stop();
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){err('Your browser does not support camera access. Please open this page in Chrome, Safari or Firefox over HTTPS.');return false}
+ try{S.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:S.face,width:{ideal:1280},height:{ideal:720}},audio:false});
+  const v=$('vid');v.srcObject=S.stream;v.classList.toggle('mir',S.face=='user');await v.play();return true}
+ catch(e){const n=e&&e.name;err(n=='NotAllowedError'||n=='SecurityError'?'Izin kamera ditolak atau diblokir. Klik ikon kamera/gembok di address bar lalu pilih Izinkan, kemudian tekan Take Photo lagi. Jika pop-up tidak muncul, buka link ini langsung di Chrome/Safari (bukan di dalam aplikasi Instagram/WhatsApp atau tampilan preview).':n=='NotFoundError'?'No camera was found on this device.':'Could not start the camera ('+(n||'error')+'). Close other apps using the camera and try again.');return false}}
+function ui(){const rev=!!S.ph[S.i]&&S.mode=='review';
+ $('prog').textContent=S.one?'Retaking Photo '+(S.i+1):'Photo '+(S.i+1)+' of 3';
+ $('dots').innerHTML=[0,1,2].map(k=>'<div class="dot '+(k==S.i?'on':S.ph[k]?'ok':'')+'"></div>').join('');
+ $('vid').style.display=rev?'none':'block';$('shot').style.display=rev?'block':'none';
+ $('snap').style.display=rev?'none':'';$('flip').style.display=rev?'none':'';$('retake').style.display=rev?'':'none';$('next').style.display=rev?'':'none';
+ $('next').textContent=S.one||S.i==2?'See my strip ✨':'Next ➜';
+ $('hint').textContent=rev?'Looking good! Retake it or continue.':'Smile and get ready! Press the camera button.';
+ const t=$('th');t.innerHTML='';S.ph.forEach(p=>{const c=document.createElement('canvas');c.width=220;c.height=110;if(p)c.getContext('2d').drawImage(p,0,0,220,110);t.appendChild(c)})}
+async function startBooth(i,one){S.i=i;S.one=!!one;S.mode='live';chips('chips1');show('booth');ui();await cam()}
+async function snap(){if(S.busy)return;if(!S.stream&&!(await cam()))return;S.busy=true;$('snap').disabled=true;
+ const ov=$('ov');for(let n=3;n>0;n--){ov.textContent=n;await new Promise(r=>setTimeout(r,1000))}
+ ov.textContent='📸';const v=$('vid');const vw=v.videoWidth,vh=v.videoHeight;let sw=vw,sh=vw/2;if(sh>vh){sh=vh;sw=vh*2}
+ const c=document.createElement('canvas');c.width=880;c.height=440;const x=c.getContext('2d');
+ if(S.face=='user'){x.translate(880,0);x.scale(-1,1)}x.drawImage(v,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,880,440);
+ S.ph[S.i]=c;const sh2=$('shot');sh2.width=880;sh2.height=440;sh2.getContext('2d').drawImage(c,0,0);
+ await new Promise(r=>setTimeout(r,250));ov.textContent='';S.busy=false;$('snap').disabled=false;S.mode='review';ui()}
+function loading(t,ms){return new Promise(r=>{$('lt').textContent=t;$('load').style.display='flex';setTimeout(()=>{r()},ms)})}
+async function toResult(){await loading('Creating your photo strip…',500);await document.fonts.load('700 30px Fredoka').catch(()=>{});chips('chips2');show('res');renderStrip();$('load').style.display='none'}
+function renderStrip(){draw($('strip'),S.ph,F[S.fi])}
+function reset(){stop();S.ph=[null,null,null];S.i=0;S.one=false;show('land')}
+$('go').onclick=()=>{$('perm').style.display='flex'};
+$('pno').onclick=()=>{$('perm').style.display='none'};
+$('allow').onclick=()=>{$('perm').style.display='none';S.ph=[null,null,null];startBooth(0,false)};
+$('snap').onclick=snap;
+$('flip').onclick=async()=>{S.face=S.face=='user'?'environment':'user';await cam()};
+$('retake').onclick=async()=>{S.ph[S.i]=null;S.mode='live';ui();if(!S.stream)await cam()};
+$('next').onclick=async()=>{if(S.one||S.i==2){await toResult()}else{S.i++;S.mode='live';ui();if(!S.stream)await cam()}};
+$('over').onclick=reset;$('over2').onclick=reset;
+document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{S.ph[+b.dataset.r]=null;startBooth(+b.dataset.r,true)});
+$('dl').onclick=async()=>{await loading('Preparing your PNG…',400);await document.fonts.load('700 30px Fredoka').catch(()=>{});
+ const c=document.createElement('canvas');draw(c,S.ph,F[S.fi]);
+ c.toBlob(b=>{const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='sok-inggris-photobooth.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);$('load').style.display='none'},'image/png')};
+chips('chips1');hero();
+</script></body></html>
